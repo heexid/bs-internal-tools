@@ -1,0 +1,121 @@
+# BS Moment · Invoice Generator
+
+A lean, no-login web app for generating branded, print-ready invoices for **BS Moment** (event content creator). Fill a form, watch the A4 invoice update live, export a multi-page PDF.
+
+Everything runs in the browser. No accounts, no backend, no database — your data is stored locally and never leaves your machine.
+
+---
+
+## Quick start
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the unit tests (32 tests) |
+
+**Requirements:** Node 18+.
+
+---
+
+## Features
+
+- **No login.** Open it and start typing.
+- **Live preview.** Every keystroke updates the A4 invoice beside the form.
+- **Auto-save.** Both your business profile and the in-progress invoice save to `localStorage` automatically — a refresh or accidental tab close won't lose anything. A green ✓ badge shows the last save time. Data only clears when you click **Invoice Baru**.
+- **Rupiah formatting.** Prices format as you type (`2500000` → `Rp 2.500.000`).
+- **DP (down payment).** Optional percentage, clamped 0–100, with the remaining balance calculated automatically.
+- **Rich-text terms.** Bold, italic, and bullets for Syarat & Ketentuan. Pasted content is stripped to plain text so foreign fonts/colors can't leak in.
+- **Automatic pagination.** Long invoices flow onto additional A4 pages, with the header repeated, totals/terms kept together on the last page, and the footer pinned to the bottom of every page.
+- **PDF export.** True multi-page A4 portrait, waits for brand fonts to load so the PDF matches the preview exactly. Files are named `INV-23JUL2026-0730PM.pdf`.
+- **Share.** Opens the OS share sheet with the PDF attached (WhatsApp shows up there on mobile); falls back to downloading the file and opening WhatsApp Web.
+- **Responsive.** On narrow screens the A4 preview scales down to fit instead of being clipped.
+
+---
+
+## How it works
+
+There is no server. The app is a single React tree:
+
+```
+App                     state: profile + invoice, PDF export, auto-save
+├── InvoiceForm         all inputs (profile, invoice, items, payment)
+│   └── RichTextEditor  contentEditable + bold/italic/bullet toolbar
+└── InvoicePreview      the A4 document — paginates and renders pages
+    └── Logo            fixed BS Moment wordmark
+```
+
+Two plain modules hold the logic that matters:
+
+- **`src/calc.js`** — all money math (line totals, subtotal, DP, remaining balance, Rupiah formatting). Pure functions, no dependencies, fully unit-tested.
+- **`src/storage.js`** — `localStorage` read/write for the business profile and the invoice draft, including migration of older saved formats.
+
+### PDF export
+
+Export renders each on-screen `.invoice-page` to a canvas with **html2canvas**, then places each one as a full-bleed page in a **jsPDF** A4 portrait document.
+
+Two details matter and are easy to regress:
+
+1. **Fonts.** Export waits on `document.fonts.ready` first — otherwise an early export renders in fallback fonts and won't match the preview.
+2. **Ornaments.** The watercolor blobs and floral line-art are **PNGs rasterized at runtime from inline SVG**. html2canvas cannot render SVG gradients or `filter: blur()`, and drops inline SVG that relies on `currentColor` — so those are baked into raster images before export. See [DESIGN.md](DESIGN.md#ornaments) before touching them.
+
+### Pagination
+
+`InvoicePreview` renders a hidden, off-screen measurement layer containing every block once, measures real heights, then packs line items into fixed A4 pages. The measurement layer sits **outside** the scaled preview node so mobile scaling doesn't corrupt the measurements.
+
+---
+
+## Data & privacy
+
+Two `localStorage` keys, both on your device only:
+
+| Key | Contents |
+| --- | --- |
+| `bs-moment-business-profile` | Business name, bank/account details, admin contact, default terms |
+| `bs-moment-invoice-draft` | The invoice currently being edited |
+
+Nothing is transmitted anywhere. Clearing your browser storage clears your data — there is no backup or sync.
+
+---
+
+## Testing
+
+```bash
+npm test
+```
+
+32 unit tests cover the calculation module (line totals, subtotal, DP enabled/disabled, 100% DP, clamping, zero/empty/invalid input) and the storage layer (save/load round-trip, missing-key defaults, corrupt JSON recovery, legacy format migration).
+
+The visual layer — invoice layout, pagination, and PDF fidelity — is verified manually against the preview.
+
+---
+
+## Scope
+
+Deliberately **out of scope** (see [invoice-generator-prd.md](invoice-generator-prd.md)):
+
+- User accounts, login, or any server-side storage
+- Invoice history, search, or a dashboard of past invoices
+- Multi-template or theme switching — one fixed BS Moment design
+- Multi-currency or tax calculation
+- An uploadable logo — the wordmark is a fixed brand asset
+- Cross-device sync
+
+---
+
+## Tech
+
+React 18 · Vite 5 · Vitest · html2canvas · jsPDF · plain CSS (no UI framework)
+
+Design tokens, typography, components, and the rules for extending the visual system are documented in **[DESIGN.md](DESIGN.md)**.
