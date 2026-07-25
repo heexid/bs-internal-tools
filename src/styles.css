@@ -217,7 +217,7 @@ body {
   color: var(--label);
 }
 
-/* Rich-text editor (Syarat & Ketentuan) */
+/* Rich-text editor (Terms & Conditions) */
 .rte {
   border: 1px solid var(--panel-border);
   border-radius: 9px;
@@ -434,12 +434,11 @@ body {
   margin-bottom: 40px;
 }
 .brand-logo__mark {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 34px;
-  letter-spacing: 3px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 32px;
+  letter-spacing: 1px;
   color: var(--brown);
-  -webkit-text-stroke: 0.4px var(--brown);
 }
 .brand-logo__tagline {
   font-family: var(--serif);
@@ -466,16 +465,17 @@ body {
 }
 .inv-label {
   display: block;
-  font-family: var(--sans);
-  font-size: 10px;
+  font-family: var(--serif);
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--rose);
   margin-bottom: 6px;
 }
-.inv-meta__value { font-size: 16px; font-weight: 500; }
-.inv-meta__sub { font-size: 13px; color: var(--gold-dark); }
+.inv-meta__value { font-size: 17px; font-weight: 500; }
+.inv-meta__value--client { font-size: 24px; }
+.inv-meta__sub { font-size: 14px; color: var(--gold-dark); }
 .inv-meta__col--right { text-align: right; min-width: 200px; }
 .inv-meta__row {
   display: flex;
@@ -503,8 +503,8 @@ body {
 .inv-table .col-qty { width: 10%; }
 .inv-table .col-total { width: 16%; }
 .inv-table th {
-  font-family: var(--sans);
-  font-size: 10px;
+  font-family: var(--serif);
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -514,7 +514,7 @@ body {
   border-bottom: 1px solid var(--gold);
 }
 .inv-table td {
-  font-size: 14px;
+  font-size: 15px;
   padding: 12px 0;
   border-bottom: 1px solid #ece0d3;
   vertical-align: top;
@@ -532,33 +532,31 @@ body {
   gap: 40px;
   margin-bottom: 32px;
 }
-.inv-payment__line { font-size: 14px; line-height: 1.6; }
-.inv-payment__line--strong { font-weight: 600; font-size: 16px; letter-spacing: 1px; }
+.inv-payment__line { font-size: 15px; line-height: 1.6; }
+.inv-payment__line--strong { font-weight: 600; font-size: 17px; letter-spacing: 1px; }
 .inv-totals { min-width: 260px; }
 .inv-totals__row {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 15px;
   padding: 6px 0;
 }
 .inv-totals__row--grand {
   border-top: 1px solid var(--gold);
   margin-top: 6px;
   padding-top: 12px;
-  /* Same sans-serif as Subtotal, just larger and semi-bold (serif old-style
-     figures rendered "Rp 0" with a lowercase-looking zero). */
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--rose);
 }
 
 /* Terms */
 .inv-terms { margin-bottom: 40px; }
-.inv-terms__content { font-size: 13px; line-height: 1.7; margin-top: 8px; }
+.inv-terms__content { font-size: 14px; line-height: 1.7; margin-top: 8px; }
 .inv-terms__content ul,
 .inv-terms__content ol { margin: 4px 0; padding-left: 18px; }
-.inv-terms__content li { font-size: 13px; line-height: 1.7; }
+.inv-terms__content li { font-size: 14px; line-height: 1.7; }
 .inv-terms__content p { margin: 0 0 4px; }
 .inv-terms__content b,
 .inv-terms__content strong { font-weight: 600; }
@@ -571,7 +569,7 @@ body {
   align-items: center;
   border-top: 1px solid var(--gold);
   padding-top: 16px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gold-dark);
 }
 .inv-footer__left {
@@ -579,15 +577,23 @@ body {
   flex-direction: column;
   gap: 3px;
 }
-.inv-footer__phone { font-size: 12px; }
+.inv-footer__label {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  color: var(--rose);
+}
+.inv-footer__phone { font-size: 13px; }
 .inv-footer__center { text-align: center; }
-.inv-footer__page { font-size: 11px; }
+.inv-footer__page { font-size: 12px; }
 .inv-footer__brand {
   justify-self: end;
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 500;
   font-size: 16px;
   color: var(--brown);
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 }
 
 /* ---------- Responsive ---------- */

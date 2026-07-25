@@ -3,6 +3,10 @@ import InvoiceForm from './components/InvoiceForm.jsx'
 import InvoicePreview from './components/InvoicePreview.jsx'
 import { loadProfile, saveProfile, loadDraft, saveDraft, clearDraft } from './storage.js'
 
+// A4 portrait at 96dpi — the natural size each .invoice-page is authored at.
+const PAGE_W = 794
+const PAGE_H = 1123
+
 function todayISO() {
   // Local date (not UTC) so "today" is correct in the user's timezone.
   const d = new Date()
@@ -57,8 +61,8 @@ export default function App() {
   }, [invoice])
 
   // Auto-save the business profile too — nothing the user types should be lost
-  // on refresh. "Simpan Profil" stays as an explicit confirm (it also pins the
-  // current Syarat & Ketentuan as the default for future invoices).
+  // on refresh. "Save Profile" stays as an explicit confirm (it also pins the
+  // current Terms & Conditions as the default for future invoices).
   useEffect(() => {
     const id = setTimeout(() => {
       saveProfile(profile)
@@ -69,7 +73,7 @@ export default function App() {
 
   const handleSaveProfile = useCallback(() => {
     // Persist the current invoice's terms as the default for next time, so the
-    // single Syarat & Ketentuan editor doubles as the saved default.
+    // single Terms & Conditions editor doubles as the saved default.
     const toSave = { ...profile, defaultTerms: invoice.terms }
     setProfile(toSave)
     saveProfile(toSave)
@@ -82,7 +86,7 @@ export default function App() {
       invoice.clientName ||
       invoice.invoiceNumber ||
       invoice.lineItems.some((it) => it.description || it.price)
-    if (hasContent && !window.confirm('Buat invoice baru? Data invoice saat ini akan dihapus.')) {
+    if (hasContent && !window.confirm('Start a new invoice? The current invoice data will be cleared.')) {
       return
     }
     clearDraft()
@@ -103,16 +107,43 @@ export default function App() {
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
     const pageW = pdf.internal.pageSize.getWidth()
     const pageH = pdf.internal.pageSize.getHeight()
-    const pageEls = sheetRef.current.querySelectorAll('.invoice-page')
-    for (let i = 0; i < pageEls.length; i++) {
-      const canvas = await html2canvas(pageEls[i], {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#FBF4EC',
-      })
-      const imgData = canvas.toDataURL('image/jpeg', 0.95)
-      if (i > 0) pdf.addPage()
-      pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH)
+
+    // Capture deterministically: force the pages to their natural A4 size (undoing
+    // any mobile fit-scaling) and render html2canvas in a fixed 794px window, so
+    // the exported PDF is byte-for-byte identical whether exported on desktop or
+    // mobile — regardless of viewport width, transform scale, or device pixel ratio.
+    const container = sheetRef.current
+    const prev = {
+      transform: container.style.transform,
+      width: container.style.width,
+      height: container.style.height,
+    }
+    container.style.transform = 'none'
+    container.style.width = `${PAGE_W}px`
+    container.style.height = 'auto'
+    void container.offsetHeight // force reflow before capture
+    const windowHeight = Math.max(PAGE_H, container.scrollHeight)
+
+    try {
+      const pageEls = container.querySelectorAll('.invoice-page')
+      for (let i = 0; i < pageEls.length; i++) {
+        const canvas = await html2canvas(pageEls[i], {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#FBF4EC',
+          width: PAGE_W,
+          height: PAGE_H,
+          windowWidth: PAGE_W,
+          windowHeight,
+        })
+        const imgData = canvas.toDataURL('image/jpeg', 0.95)
+        if (i > 0) pdf.addPage()
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH)
+      }
+    } finally {
+      container.style.transform = prev.transform
+      container.style.width = prev.width
+      container.style.height = prev.height
     }
     return pdf
   }, [])
@@ -125,7 +156,7 @@ export default function App() {
       pdf.save(`${exportFilename()}.pdf`)
     } catch (err) {
       console.error('PDF export failed', err)
-      alert('Gagal mengekspor PDF. Silakan coba lagi.')
+      alert('Failed to export PDF. Please try again.')
     } finally {
       setExporting(false)
     }
@@ -140,19 +171,19 @@ export default function App() {
       const file = new File([pdf.output('blob')], fileName, { type: 'application/pdf' })
       // Preferred: OS share sheet with the actual PDF (WhatsApp appears there on mobile).
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: fileName, text: 'Invoice BS Moment' })
+        await navigator.share({ files: [file], title: fileName, text: 'BS Moment Invoice' })
       } else {
         // Fallback (no file-share support): download the PDF, then open WhatsApp so
         // the user can attach the just-downloaded file to their chat.
         pdf.save(fileName)
-        const msg = `Halo, berikut invoice dari BS Moment. Silakan lampirkan file ${fileName} yang baru saja terunduh.`
+        const msg = `Hi, here's the invoice from BS Moment. Please attach the file ${fileName} that was just downloaded.`
         window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener')
       }
     } catch (err) {
       // User cancelling the share sheet throws AbortError — that's not an error.
       if (err && err.name !== 'AbortError') {
         console.error('Share failed', err)
-        alert('Gagal membagikan. Silakan coba lagi.')
+        alert('Failed to share. Please try again.')
       }
     } finally {
       setExporting(false)
@@ -168,8 +199,8 @@ export default function App() {
             <div className="save-badge" role="status">
               <span className="save-badge__icon" aria-hidden="true">✓</span>
               <span>
-                Data tersimpan di browser ·{' '}
-                {lastSaved.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                Data saved in browser ·{' '}
+                {lastSaved.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
           )}
@@ -184,24 +215,24 @@ export default function App() {
         />
         <div className="app__actions">
           <button className="btn btn--primary" onClick={handleExport} disabled={exporting}>
-            {exporting ? 'Memproses…' : 'Export PDF'}
+            {exporting ? 'Processing…' : 'Export PDF'}
           </button>
           <button
             className="btn btn--wa"
             onClick={handleShare}
             disabled={exporting}
-            title="Bagikan ke WhatsApp"
+            title="Share to WhatsApp"
           >
-            Bagikan
+            Share
           </button>
           <button className="btn btn--ghost btn--new" onClick={handleNewInvoice} disabled={exporting}>
-            Invoice Baru
+            New Invoice
           </button>
         </div>
       </aside>
 
       <main className="app__preview">
-        <InvoicePreview ref={sheetRef} profile={profile} invoice={invoice} exporting={exporting} />
+        <InvoicePreview ref={sheetRef} profile={profile} invoice={invoice} />
       </main>
     </div>
   )

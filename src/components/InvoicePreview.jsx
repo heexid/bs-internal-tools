@@ -26,17 +26,17 @@ function MetaBlock({ invoice }) {
     <>
       <section className="inv-meta">
         <div className="inv-meta__col">
-          <span className="inv-label">Ditagihkan Kepada</span>
-          <div className="inv-meta__value">{invoice.clientName || '—'}</div>
+          <span className="inv-label">Billed To</span>
+          <div className="inv-meta__value inv-meta__value--client">{invoice.clientName || '—'}</div>
           <div className="inv-meta__sub">{invoice.clientPhone || ''}</div>
         </div>
         <div className="inv-meta__col inv-meta__col--right">
           <div className="inv-meta__row">
-            <span className="inv-label">No. Invoice</span>
+            <span className="inv-label">Invoice No.</span>
             <span className="inv-meta__value">{invoice.invoiceNumber || '—'}</span>
           </div>
           <div className="inv-meta__row">
-            <span className="inv-label">Tanggal</span>
+            <span className="inv-label">Date</span>
             <span className="inv-meta__value">{formatDate(invoice.date)}</span>
           </div>
         </div>
@@ -50,8 +50,8 @@ function TableHead() {
   return (
     <thead>
       <tr>
-        <th className="col-desc">Deskripsi</th>
-        <th className="col-price">Harga</th>
+        <th className="col-desc">Description</th>
+        <th className="col-price">Price</th>
         <th className="col-qty">Qty</th>
         <th className="col-total">Total</th>
       </tr>
@@ -74,12 +74,12 @@ function SummaryBlock({ profile, invoice, totals }) {
   return (
     <section className="inv-summary">
       <div className="inv-payment">
-        <span className="inv-label">Metode Pembayaran</span>
+        <span className="inv-label">Payment Method</span>
         <div className="inv-payment__line">{profile.bankName || '—'}</div>
         <div className="inv-payment__line inv-payment__line--strong">
           {profile.accountNumber || '—'}
         </div>
-        <div className="inv-payment__line">a.n. {profile.accountName || '—'}</div>
+        <div className="inv-payment__line">a/n {profile.accountName || '—'}</div>
       </div>
       <div className="inv-totals">
         <div className="inv-totals__row">
@@ -88,7 +88,7 @@ function SummaryBlock({ profile, invoice, totals }) {
         </div>
         {invoice.dpEnabled && (
           <div className="inv-totals__row">
-            <span>DP ({invoice.dpPercent || 0}%)</span>
+            <span>Deposit ({invoice.dpPercent || 0}%)</span>
             <span>{formatRupiah(totals.dpAmount)}</span>
           </div>
         )}
@@ -108,7 +108,7 @@ function TermsBlock({ termsHtml }) {
   if (isEmpty) return null
   return (
     <section className="inv-terms">
-      <span className="inv-label">Syarat &amp; Ketentuan</span>
+      <span className="inv-label">Terms &amp; Conditions</span>
       <div className="inv-terms__content" dangerouslySetInnerHTML={{ __html: termsHtml }} />
     </section>
   )
@@ -118,7 +118,7 @@ function FooterBlock({ profile, pageIndex, pageCount }) {
   return (
     <footer className="inv-footer">
       <div className="inv-footer__left">
-        <span>Terima kasih atas kepercayaan Anda</span>
+        <span className="inv-footer__label">MORE INFORMATION</span>
         {profile.contactNumber && (
           <span className="inv-footer__phone">{profile.contactNumber}</span>
         )}
@@ -126,11 +126,11 @@ function FooterBlock({ profile, pageIndex, pageCount }) {
       <div className="inv-footer__center">
         {pageCount > 1 && (
           <span className="inv-footer__page">
-            Halaman {pageIndex + 1}/{pageCount}
+            Page {pageIndex + 1}/{pageCount}
           </span>
         )}
       </div>
-      <span className="inv-footer__brand">{profile.businessName || 'BS MOMENT'}</span>
+      <span className="inv-footer__brand">{profile.businessName || 'BSMOMENT'}</span>
     </footer>
   )
 }
@@ -175,7 +175,7 @@ function paginate({ itemHeights, firstHead, contHead, tailH, footerH }) {
 
 const PAGE_W = 794
 
-const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice, exporting }, ref) {
+const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice }, ref) {
   // Skip blank line items (no description and no price) so they don't print as
   // "—  Rp 0" rows. They remain editable in the form.
   const items = (invoice.lineItems || []).filter(
@@ -223,8 +223,9 @@ const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice, ex
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(invoice), JSON.stringify(profile)])
 
-  // Scale the A4 pages down to fit narrow screens (never up past 1:1). During
-  // export we force 1:1 so html2canvas captures each page at full resolution.
+  // Scale the A4 pages down to fit narrow screens (never up past 1:1). Export
+  // handles its own sizing (it forces natural A4 on the DOM before capture), so
+  // this only ever concerns the on-screen preview.
   const fitRef = useRef(null)
   const [fitScale, setFitScale] = useState(1)
   useLayoutEffect(() => {
@@ -238,7 +239,7 @@ const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice, ex
         const cs = getComputedStyle(parent)
         avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
       }
-      const s = exporting ? 1 : Math.min(1, avail / PAGE_W)
+      const s = Math.min(1, avail / PAGE_W)
       setFitScale(s)
       el.style.width = PAGE_W * s + 'px'
       el.style.height = (pagesEl ? pagesEl.offsetHeight : 0) * s + 'px'
@@ -247,7 +248,7 @@ const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice, ex
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pages, exporting, JSON.stringify(invoice), JSON.stringify(profile)])
+  }, [pages, JSON.stringify(invoice), JSON.stringify(profile)])
 
   const pageCount = pages.length
 
@@ -271,7 +272,7 @@ const InvoicePreview = forwardRef(function InvoicePreview({ profile, invoice, ex
                   <tbody>
                     {page.items.length === 0 && page.isFirst ? (
                       <tr>
-                        <td colSpan={4} className="inv-empty">Belum ada item.</td>
+                        <td colSpan={4} className="inv-empty">No items yet.</td>
                       </tr>
                     ) : (
                       // `pages` (derived in a layout effect) can lag one render behind
@@ -389,7 +390,7 @@ function PageBackground({ wa, floral }) {
   )
 }
 
-// "23 Oct 2026" — 3-letter month, matching the form's Tanggal field.
+// "23 Oct 2026" — 3-letter month, matching the form's Date field.
 function formatDate(iso) {
   if (!iso) return '—'
   const d = new Date(iso)

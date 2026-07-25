@@ -1,4 +1,4 @@
-# Design System — BS Moment Invoice
+# Design System — BSMOMENT.ID Invoice
 
 A custom, hand-rolled system. **No UI framework** (no Tailwind, shadcn, MUI, Bootstrap) — everything lives in a single stylesheet, [`src/styles.css`](src/styles.css), built on CSS custom properties with BEM-ish class naming.
 
@@ -12,7 +12,7 @@ The product deliberately runs two visual modes. Keep them distinct.
 | --- | --- | --- |
 | Job | Get out of the way | Look like a designed, printed invoice |
 | Background | White panel on `#f3ece3` | Cream paper `--cream` |
-| Type | Sans throughout | Serif display + sans data |
+| Type | Sans throughout | Serif for labels/display + sans for data |
 | Density | Compact, functional | Generous, editorial |
 | Selector root | `.app__panel`, `.form*` | `.invoice-page`, `.inv-*` |
 
@@ -36,8 +36,8 @@ The product deliberately runs two visual modes. Keep them distinct.
 
 **Roles**
 
-- **Rose** is the accent, used sparingly: section titles, micro-labels, the `INVOICE` wordmark, the grand total, the primary button. It is never a background for large areas.
-- **Brown** is the only body-text color. Don't introduce greys — this palette is warm, and neutral grey reads as a bug.
+- **Rose** is the accent, used sparingly: section labels/table headers, the `INVOICE` wordmark, the grand total, the primary button, the footer's "MORE INFORMATION" label. It is never a background for large areas.
+- **Brown** is the only body-text color, and also carries the brand wordmark. Don't introduce greys — this palette is warm, and neutral grey reads as a bug.
 - **Gold** carries all structural lines: table rules, the footer divider, the floral ornament. `--gold-dark` is for de-emphasised text on cream.
 - **`--label`** exists only because `--gold-dark` on white measures ~3.5:1, below the WCAG AA minimum of 4.5:1 for small text. Use `--label` for anything small on a white form surface; use `--gold-dark` on cream.
 
@@ -52,35 +52,44 @@ The product deliberately runs two visual modes. Keep them distinct.
 
 ## 3. Typography
 
-A two-font pairing. Loaded from Google Fonts in [`index.html`](index.html).
+A two-font pairing. Loaded from Google Fonts in [`index.html`](index.html) — Cormorant Garamond at 400/500/600/700, Jost at 300/400/500/600/700.
 
 ```css
---serif: 'Cormorant Garamond', Georgia, serif;   /* display only */
---sans:  'Jost', -apple-system, system-ui, sans-serif;  /* everything else */
+--serif: 'Cormorant Garamond', Georgia, serif;   /* labels + display */
+--sans:  'Jost', -apple-system, system-ui, sans-serif;  /* brand wordmark + all data */
 ```
 
-**Serif is display-only.** Brand wordmark, the `INVOICE` title, form section titles. Never body copy, and — importantly — **never numbers**: Cormorant uses old-style figures, so `Rp 0` renders with a lowercase-looking zero. All monetary values are sans.
+The pairing isn't a strict "serif = display, sans = body" split — it's **serif for pink labels and standalone display text, sans for the brand wordmark and every number**. Cormorant uses old-style figures, so `Rp 0` renders with a lowercase-looking zero if it's ever set in serif — **numbers are always sans**, no exceptions. This is why the grand total's label and its amount share one `font-family: var(--sans)` rule rather than being split.
 
 ### The micro-label pattern
 
-A recurring device in both surfaces — small, uppercase-ish, letter-spaced, colored:
+A recurring device in both surfaces — uppercase-ish, letter-spaced, colored. The two surfaces use different fonts for it (see §1):
 
-| Context | Size | Tracking | Color | Transform |
-| --- | --- | --- | --- | --- |
-| Invoice (`.inv-label`, table `th`) | 10px / 600 | 1.5px | `--rose` | uppercase |
-| Form (`.form label`, `.form__label`) | 11px / 500 | 0.3px | `--label` | none |
+| Context | Size | Weight | Tracking | Color | Font |
+| --- | --- | --- | --- | --- | --- |
+| Invoice labels (`.inv-label`, `.inv-table th`) | 16px | 600 | 1.5px | `--rose` | serif |
+| Form labels (`.form label`, `.form__label`) | 11px | 500 | 0.3px | `--label` | sans |
 
 ### Document type scale
 
-| Element | Size | Font |
-| --- | --- | --- |
-| Brand wordmark | 34px / 700 | serif |
-| `INVOICE` title | 40px / 500, 6px tracking | serif |
-| Tagline | 15px italic | serif |
-| Table cells, payment lines | 14px | sans |
-| Grand total | 16px / 600 | sans |
-| Terms | 13px | sans |
-| Footer | 12px | sans |
+Sizes as currently authored in `src/styles.css`. Client name uses a distinct, larger size than the other meta values (invoice number, date) for visual weight.
+
+| Element | Size | Weight | Font |
+| --- | --- | --- | --- |
+| `INVOICE` title | 40px | 500, 6px tracking | serif |
+| Brand wordmark (`BSMOMENT.ID`) | 32px | 500, 1px tracking | sans |
+| Tagline ("Event Content Creator") | 15px italic | 400 | serif |
+| Client name (meta) | 24px | 500 | sans |
+| Meta values — invoice no., date | 17px | 500 | sans |
+| Section labels & table headers | 16px | 600, uppercase | serif |
+| Account number (payment, emphasised) | 17px | 600 | sans |
+| Table cells, payment lines, totals rows | 15px | 400 | sans |
+| Grand total (label + amount) | 20px | 600 | sans |
+| Client phone, terms text | 14px | 400 | sans |
+| Footer brand (`BSMOMENT`) | 16px | 500 | sans |
+| Footer "MORE INFORMATION" label | 14px | 600, 0.5px tracking | serif |
+| Footer text, phone | 13px | 400 | sans |
+| Footer page counter | 12px | 400 | sans |
 
 ---
 
@@ -110,14 +119,14 @@ Transition  0.15s on color / border-color / box-shadow / background
 | Component | Class | Notes |
 | --- | --- | --- |
 | Header block | `.app__header` | Brand + save badge, divider below |
-| Save badge | `.save-badge` | Green ✓ circle + last-saved timestamp |
+| Save badge | `.save-badge` | Green ✓ circle + last-saved timestamp, updates live on every auto-save (profile and draft) |
 | Section card | `.form__group` | `#fefcf9` fill, 14px radius, serif rose title |
 | Text input | `.form input` | White, 9px radius, rose focus ring |
-| Date field | `.datefield` | Native `<input type="date">` with a formatted overlay (`23 Jul 2026`) shown only while idle; on focus the overlay hides so the editable segments and the picker icon are usable |
-| Rich-text editor | `.rte` | Toolbar (**B** / *I* / •) over a `contentEditable` |
-| Line item | `.line-item` | Description / price / qty / circular delete |
+| Date field | `.datefield` | A real `<input type="date">` with a formatted overlay (`26 Jul 2026`) shown only while idle, so the user can either type the date (native segments) or pick it (calendar icon) in the same field; on focus the overlay hides |
+| Rich-text editor | `.rte` | Toolbar (**B** / *I* / •) over a `contentEditable`; pastes are stripped to plain text |
+| Line item | `.line-item` | Description / price / qty / circular delete; qty is forced to a minimum of 1 |
 | Buttons | `.btn--primary` · `--ghost` · `--add` · `--wa` | Rose fill · gold outline · full-width dashed · WhatsApp green |
-| Action bar | `.app__actions` | Sticky to the bottom, divider above |
+| Action bar | `.app__actions` | Sticky to the bottom, divider above; Export PDF / Share / New Invoice |
 
 ### Invoice document
 
@@ -125,7 +134,7 @@ Transition  0.15s on color / border-color / box-shadow / background
 
 Blocks in order: `.inv-header` → `.inv-meta` → `.inv-rule` → `.inv-table` → `.inv-summary` → `.inv-terms` → `.inv-footer`.
 
-The footer is a 3-column grid (`1fr auto 1fr`) so the page counter is **geometrically centered** regardless of the text either side.
+The footer is a 3-column grid (`1fr auto 1fr`) so the page counter is **geometrically centered** regardless of the text either side, and its decorative floral is tucked into the bottom-left corner margin so it never crosses the footer text.
 
 ---
 
@@ -149,7 +158,26 @@ The watercolor itself is an organic blob path filled with a radial gradient fadi
 
 ---
 
-## 7. Accessibility
+## 7. PDF export determinism
+
+⚠️ **The exported PDF must be identical regardless of what device or viewport it was exported from.**
+
+The preview scales down on narrow screens (`.preview-fit`, see §5) so the A4 document fits on a phone without clipping. This scaling is purely visual — it must never affect what gets captured for the PDF.
+
+`buildPdf` in [`App.jsx`](src/App.jsx) enforces this directly on the DOM before calling html2canvas:
+
+1. Set `transform: none` and a fixed `width: 794px` on the preview container, undoing any mobile fit-scale.
+2. Force a synchronous reflow (`void container.offsetHeight`).
+3. Call html2canvas with an explicit `width`/`height`/`windowWidth`/`windowHeight` matching the natural A4 page size (`794 × 1123`), independent of the real browser viewport or device pixel ratio.
+4. Restore the container's original inline styles in a `finally` block.
+
+Without this, `getBoundingClientRect()` on a mobile-scaled preview returns the *scaled* size (e.g. `343×485` on a phone instead of `794×1123`), and html2canvas captures at that smaller size — producing a different, misaligned PDF than the one exported from desktop.
+
+**If you touch export or the fit-scaling logic:** verify by capturing at two different viewport widths and confirming the resulting canvas dimensions and content position match exactly.
+
+---
+
+## 8. Accessibility
 
 Decisions already made — preserve them:
 
@@ -157,28 +185,30 @@ Decisions already made — preserve them:
 - **Rich-text editor** carries `role="textbox"`, `aria-multiline`, and `aria-label`, since a `contentEditable` div has no implicit accessible name.
 - **Focus is always visible** — the rose ring is never removed without a replacement.
 - **Decorative ornaments** are `aria-hidden` with empty `alt`.
+- **Confirmation before destructive action** — "New Invoice" asks for confirmation when there's invoice content that would be lost.
 
 Known gaps (tracked, not yet done): the terms/date field labels are `<span>`, not `<label>`, so there's no click-to-focus association for the editor.
 
 ---
 
-## 8. Extending this
+## 9. Extending this
 
 1. **Add a token before adding a value.** No raw hex in component rules — if a color is worth using twice, it belongs in `:root`.
 2. **Reuse the micro-label.** New labelled fields use the existing pattern rather than a new size/weight.
-3. **Serif for display, sans for data.** Especially numbers.
+3. **Numbers are always sans.** Cormorant's old-style figures render digits incorrectly — never set a monetary value or count in serif.
 4. **One focus ring.** New controls get the same treatment.
 5. **Never let a form style reach `.invoice-page`.** Scope carefully; the document is what the client sees.
-6. **Verify the PDF after any document-side change.** The preview looking right does not guarantee the export is right — html2canvas is the constraint, not the browser.
+6. **Verify the PDF after any document-side change** — at more than one viewport width. The preview looking right does not guarantee the export is right, and a desktop-only check won't catch a mobile-export regression (see §7).
 
 ---
 
-## 9. Deliberate constraints
+## 10. Deliberate constraints
 
 Per the [PRD](invoice-generator-prd.md), this is a **single-template, brand-specific** build:
 
-- No theme switching, no dark mode, one fixed BS Moment look
+- No theme switching, no dark mode, one fixed BSMOMENT.ID look
 - Logo is a hardcoded wordmark, not user-uploadable
 - Tokens are hardcoded rather than themeable
+- Interface and document language is fixed to English
 
-If the generator is ever reused for another sub-brand, the palette, wordmark, and ornaments are the three things that must become configurable.
+If the generator is ever reused for another sub-brand, the palette, wordmark, and ornaments are the things that must become configurable.

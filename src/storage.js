@@ -7,14 +7,14 @@ const DRAFT_KEY = 'bs-moment-invoice-draft'
 // defaultTerms is rich text (HTML) so the terms editor can bold/italic/bullet.
 export const emptyProfile = {
   logoBase64: '', // reserved; logo is currently a hardcoded brand asset
-  businessName: 'BS MOMENT',
+  businessName: 'BSMOMENT',
   accountName: '',
   bankName: '',
   accountNumber: '',
   contactNumber: '',
   defaultTerms:
-    '<ul><li>DP tidak dapat dikembalikan (DP Hangus jika cancel)</li>' +
-    '<li>Pelunasan dilakukan H-1 sebelum acara</li></ul>',
+    '<ul><li>Deposit is non-refundable (forfeited upon cancellation)</li>' +
+    '<li>Final payment is due 1 day before the event</li></ul>',
 }
 
 // Older profiles stored terms as a string[]; convert them to an HTML bullet list.

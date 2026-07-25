@@ -9,7 +9,7 @@ function formatPriceInput(raw) {
 }
 
 // Display an ISO date (YYYY-MM-DD) as "23 Oct 2026" (3-letter month).
-function formatDateID(iso) {
+function formatDateEN(iso) {
   if (!iso) return ''
   const d = new Date(iso + 'T00:00:00')
   if (isNaN(d)) return iso
@@ -30,7 +30,7 @@ function DateField({ value, onChange }) {
       />
       {value && (
         <span className="datefield__display" aria-hidden="true">
-          {formatDateID(value)}
+          {formatDateEN(value)}
         </span>
       )}
     </div>
@@ -75,42 +75,42 @@ export default function InvoiceForm({
       {/* Business profile */}
       <section className="form__group">
         <div className="form__group-head">
-          <h3 className="form__group-title">Profil Bisnis</h3>
+          <h3 className="form__group-title">Business Profile</h3>
         </div>
-        <label>Nama Rekening
-          <input value={profile.accountName} onChange={setP('accountName')} placeholder="Nama pemilik rekening" />
+        <label>Account Name
+          <input value={profile.accountName} onChange={setP('accountName')} placeholder="Account holder name" />
         </label>
         <label>Bank
-          <input value={profile.bankName} onChange={setP('bankName')} placeholder="mis. BCA" />
+          <input value={profile.bankName} onChange={setP('bankName')} placeholder="e.g. BCA" />
         </label>
-        <label>No. Rekening
+        <label>Account Number
           <input value={profile.accountNumber} onChange={setP('accountNumber')} placeholder="1234567890" />
         </label>
-        <label>No. Kontak Admin
+        <label>Admin Contact Number
           <input value={profile.contactNumber} onChange={setP('contactNumber')} placeholder="0812xxxxxxx" />
         </label>
         <button type="button" className="btn btn--ghost" onClick={onSaveProfile}>
-          {profileSaved ? '✓ Tersimpan' : 'Simpan Profil'}
+          {profileSaved ? '✓ Saved' : 'Save Profile'}
         </button>
       </section>
 
       {/* Invoice meta */}
       <section className="form__group">
         <div className="form__group-head">
-          <h3 className="form__group-title">Detail Invoice</h3>
+          <h3 className="form__group-title">Invoice Details</h3>
         </div>
         <div className="form__row">
-          <label>No. Invoice
+          <label>Invoice No.
             <input value={invoice.invoiceNumber} onChange={setI('invoiceNumber')} placeholder="INV-001" />
           </label>
-          <label>Tanggal
+          <label>Date
             <DateField value={invoice.date} onChange={setI('date')} />
           </label>
         </div>
-        <label>Nama Klien
-          <input value={invoice.clientName} onChange={setI('clientName')} placeholder="Nama klien" />
+        <label>Client Name
+          <input value={invoice.clientName} onChange={setI('clientName')} placeholder="Client name" />
         </label>
-        <label>No. HP Klien
+        <label>Client Phone
           <input value={invoice.clientPhone} onChange={setI('clientPhone')} placeholder="0812xxxxxxx" />
         </label>
       </section>
@@ -118,7 +118,7 @@ export default function InvoiceForm({
       {/* Line items */}
       <section className="form__group">
         <div className="form__group-head">
-          <h3 className="form__group-title">Item</h3>
+          <h3 className="form__group-title">Items</h3>
         </div>
         {invoice.lineItems.map((item, i) => (
           <div className="line-item" key={i}>
@@ -126,7 +126,7 @@ export default function InvoiceForm({
               className="line-item__desc"
               value={item.description}
               onChange={(e) => updateItem(i, 'description', e.target.value)}
-              placeholder="Deskripsi (mis. Moment Essential)"
+              placeholder="Description (e.g. Moment Essential)"
             />
             <input
               className="line-item__num line-item__price"
@@ -156,21 +156,21 @@ export default function InvoiceForm({
               type="button"
               className="line-item__remove"
               onClick={() => removeItem(i)}
-              aria-label="Hapus item"
+              aria-label="Remove item"
             >
               ×
             </button>
           </div>
         ))}
         <button type="button" className="btn btn--add" onClick={addItem}>
-          + Tambah Item
+          + Add Item
         </button>
       </section>
 
       {/* Payment terms / DP */}
       <section className="form__group">
         <div className="form__group-head">
-          <h3 className="form__group-title">Pembayaran</h3>
+          <h3 className="form__group-title">Payment</h3>
         </div>
         <label className="form__checkbox">
           <input
@@ -178,10 +178,10 @@ export default function InvoiceForm({
             checked={invoice.dpEnabled}
             onChange={(e) => onInvoiceChange({ ...invoice, dpEnabled: e.target.checked })}
           />
-          Gunakan DP (Down Payment)
+          Use Deposit (Down Payment)
         </label>
         {invoice.dpEnabled && (
-          <label>DP (%)
+          <label>Deposit (%)
             <input
               type="number"
               min="0"
@@ -197,12 +197,12 @@ export default function InvoiceForm({
           </label>
         )}
         <div className="form__field">
-          <span className="form__label" id="terms-label">Syarat &amp; Ketentuan</span>
+          <span className="form__label" id="terms-label">Terms &amp; Conditions</span>
           <RichTextEditor
             value={invoice.terms || ''}
             onChange={setTerms}
-            placeholder="Ketik syarat & ketentuan…"
-            ariaLabel="Syarat & Ketentuan"
+            placeholder="Type terms & conditions…"
+            ariaLabel="Terms & Conditions"
           />
         </div>
       </section>

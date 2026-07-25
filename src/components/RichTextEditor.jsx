@@ -40,17 +40,17 @@ export default function RichTextEditor({ value, onChange, placeholder, ariaLabel
   return (
     <div className="rte">
       <div className="rte__toolbar">
-        <button type="button" className="rte__btn" onMouseDown={tool('bold')} title="Tebal (bold)">
+        <button type="button" className="rte__btn" onMouseDown={tool('bold')} title="Bold">
           <b>B</b>
         </button>
-        <button type="button" className="rte__btn" onMouseDown={tool('italic')} title="Miring (italic)">
+        <button type="button" className="rte__btn" onMouseDown={tool('italic')} title="Italic">
           <span className="rte__ital">I</span>
         </button>
         <button
           type="button"
           className="rte__btn"
           onMouseDown={tool('insertUnorderedList')}
-          title="Poin (bullet list)"
+          title="Bullet list"
         >
           <span className="rte__bullet">•</span>
         </button>
